@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>c0gnit00 — Penetration Tester & Security Researcher</title>
+<meta name="description" content="c0gnit00 — Offensive Security Researcher specializing in Active Directory, AD CS, Kerberos attacks, web application pentesting, and CTFs. HTB Professional rank.">
+<meta name="keywords" content="penetration testing, active directory, kerberos, burp suite, bloodhound, impacket, CTF, cybersecurity, OSCP">
+<meta name="author" content="c0gnit00">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #060908;
+    --panel: #0b0f0c;
+    --panel-2: #0f1410;
+    --panel-3: #131a14;
+    --line: #1a2219;
+    --line-bright: #243025;
+    --text: #c4d4c6;
+    --text-dim: #5a6b5d;
+    --text-faint: #333d35;
+    --green: #57e87a;
+    --green-dim: #2a6b3f;
+    --green-glow: rgba(87,232,122,0.15);
+    --amber: #e8a832;
+    --amber-dim: #6b4d10;
+    --red: #e85757;
+    --cyan: #57d4e8;
+    --purple: #a876e8;
+    --radius: 3px;
+    --radius-md: 6px;
+    --glow-sm: 0 0 8px rgba(87,232,122,0.4);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    background-image:
+      linear-gradient(rgba(87,232,122,0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(87,232,122,0.018) 1px, transparent 1px);
+    background-size: 100% 28px, 28px 100%;
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14.5px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 2px,
+      rgba(0,0,0,0.055) 2px, rgba(0,0,0,0.055) 4px
+    );
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  ::selection { background: var(--green-dim); color: var(--void); }
+  a { color: var(--green); text-decoration: none; border-bottom: 1px solid var(--green-dim); transition: color 0.15s, border-color 0.15s; }
+  a:hover { color: var(--amber); border-bottom-color: var(--amber); }
+
+  .wrap { max-width: 840px; margin: 0 auto; padding: 0 28px 100px; }
+
+  /* TOPBAR */
+  .topbar {
+    position: sticky; top: 0; z-index: 500;
+    background: rgba(6,9,8,0.94);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line-bright);
+    box-shadow: 0 1px 30px rgba(0,0,0,0.6);
+  }
+  .topbar-inner {
+    max-width: 840px; margin: 0 auto; padding: 12px 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12.5px; color: var(--text-dim);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 16px; }
+  .topbar-status { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+  .topbar-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: var(--glow-sm); animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{ opacity:1; } 50%{ opacity:0.4; } }
+  .topbar-path { color: var(--green); font-weight: 500; }
+  .topbar-right { display: flex; align-items: center; gap: 20px; }
+  .topbar-clock { font-variant-numeric: tabular-nums; }
+  .topbar-nav { display: flex; gap: 16px; }
+  .topbar-nav a { border: none; font-size: 11.5px; color: var(--text-dim); }
+  .topbar-nav a:hover { color: var(--green); }
+
+  /* BOOT */
+  #boot { max-width: 840px; margin: 0 auto; padding: 60px 28px; font-size: 13.5px; color: var(--text-dim); min-height: 100vh; }
+  #boot .line { opacity: 0; white-space: pre-wrap; line-height: 2.1; }
+  #boot .ok { color: var(--green); }
+  #boot .warn { color: var(--amber); }
+  #boot .info { color: var(--cyan); }
+  #boot .cursor-line { color: var(--text); }
+  #content { display: none; }
+  #content.revealed { display: block; animation: fadeIn 0.5s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+  .cursor { display:inline-block; width:9px; height:1em; background:var(--green); vertical-align:text-bottom; margin-left:2px; animation:blink 1s step-end infinite; box-shadow:var(--glow-sm); }
+  @keyframes blink { 50%{ opacity:0; } }
+
+  /* HERO */
+  .hero { padding: 64px 0 48px; border-bottom: 1px solid var(--line); position: relative; }
+  .hero::after { content:''; position:absolute; bottom:-1px; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,var(--green-dim),transparent); }
+  .prompt-line { color:var(--text-dim); font-size:12.5px; margin-bottom:8px; }
+  .prompt-line .usr { color:var(--green); font-weight:500; }
+  h1 { font-family:'JetBrains Mono',monospace; font-weight:700; font-size:clamp(30px,5.5vw,46px); color:var(--text); margin:12px 0 8px; letter-spacing:-0.03em; line-height:1.1; }
+  h1 .accent { color:var(--green); text-shadow:0 0 30px rgba(87,232,122,0.5); }
+  .role-line { color:var(--amber); font-size:13.5px; margin:0 0 8px; letter-spacing:0.02em; }
+  .tagline { color:var(--text-dim); max-width:62ch; font-size:13.5px; line-height:1.8; margin-top:10px; }
+
+  .platform-row { display:flex; flex-wrap:wrap; gap:12px; margin-top:24px; }
+  .platform-card { display:flex; align-items:center; gap:10px; border:1px solid var(--line-bright); border-radius:var(--radius-md); padding:10px 14px; background:var(--panel); font-size:12.5px; text-decoration:none; border-bottom:none; transition:border-color 0.2s,background 0.2s,transform 0.15s; }
+  .platform-card:hover { border-color:var(--green-dim); background:var(--panel-3); transform:translateY(-1px); }
+  .platform-icon { font-size:18px; line-height:1; }
+  .platform-name { color:var(--text); font-weight:500; font-size:12px; display:block; }
+  .platform-rank { color:var(--green); font-size:11px; display:block; }
+  .platform-rank.amber { color:var(--amber); }
+
+  .status-row { display:flex; flex-wrap:wrap; gap:9px; margin-top:22px; }
+  .badge { border:1px solid var(--line-bright); border-radius:var(--radius); padding:4px 11px; font-size:11.5px; color:var(--text-dim); background:var(--panel); transition:border-color 0.2s; }
+  .badge:hover { border-color:var(--green-dim); }
+  .badge .dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--green); margin-right:7px; box-shadow:0 0 6px var(--green); animation:pulse 2.5s ease-in-out infinite; }
+  .badge.amber .dot { background:var(--amber); box-shadow:0 0 6px var(--amber); }
+  .badge.cyan .dot { background:var(--cyan); box-shadow:0 0 6px var(--cyan); }
+
+  /* SECTIONS */
+  section { padding:46px 0; border-bottom:1px solid var(--line); }
+  section:last-of-type { border-bottom:none; }
+  .cmd { font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--text-dim); margin-bottom:22px; }
+  .cmd .usr { color:var(--green); }
+  .cmd .host { color:var(--green-dim); }
+  .cmd .dollar { color:var(--text-faint); margin:0 8px; }
+  .cmd .command { color:var(--text); }
+  .cmd .arg { color:var(--cyan); }
+  .cmd .flag { color:var(--amber); }
+  h2 { font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.14em; color:var(--text-faint); margin:0 0 8px; }
+  .section-label { color:var(--amber); font-size:11.5px; text-transform:uppercase; letter-spacing:0.1em; margin:26px 0 14px; }
+  .body-text { color:var(--text); max-width:68ch; }
+  .body-text p { margin:0 0 14px; color:var(--text-dim); font-size:13.5px; line-height:1.85; }
+  .body-text p:last-child { margin-bottom:0; }
+  .body-text p strong { color:var(--text); }
+  .bullet-list { list-style:none; padding:0; display:grid; gap:9px; }
+  .bullet-list li { padding-left:20px; position:relative; color:var(--text-dim); font-size:13.5px; }
+  .bullet-list li::before { content:'▸'; position:absolute; left:0; color:var(--green); }
+  .bullet-list li strong { color:var(--text); }
+
+  /* STATS */
+  .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:12px; margin-top:8px; }
+  .stat-card { border:1px solid var(--line-bright); border-radius:var(--radius-md); background:var(--panel); padding:16px 18px; position:relative; overflow:hidden; transition:border-color 0.2s,transform 0.15s; }
+  .stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,var(--green-dim),transparent); opacity:0; transition:opacity 0.2s; }
+  .stat-card:hover { border-color:var(--green-dim); transform:translateY(-2px); }
+  .stat-card:hover::before { opacity:1; }
+  .stat-value { font-family:'JetBrains Mono',monospace; font-size:24px; color:var(--green); font-weight:700; text-shadow:0 0 20px rgba(87,232,122,0.4); }
+  .stat-value.amber { color:var(--amber); text-shadow:0 0 20px rgba(232,168,50,0.4); }
+  .stat-value.cyan { color:var(--cyan); text-shadow:0 0 20px rgba(87,212,232,0.4); }
+  .stat-label { font-size:11.5px; color:var(--text-dim); margin-top:5px; line-height:1.4; }
+
+  /* SKILLS */
+  .skill-groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:28px; margin-top:8px; }
+  .skill-group-label { color:var(--amber); font-size:11px; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .skill-group-label::after { content:''; flex:1; height:1px; background:var(--line); }
+  .skill-tags { display:flex; flex-wrap:wrap; gap:7px; }
+  .tag { border:1px solid var(--line-bright); border-radius:var(--radius); padding:4px 9px; font-size:12px; color:var(--text); background:var(--panel); transition:border-color 0.2s,color 0.2s,transform 0.12s; cursor:default; }
+  .tag:hover { border-color:var(--green-dim); color:var(--green); transform:translateY(-1px); }
+
+  /* TOOLS */
+  .tools-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(192px,1fr)); gap:10px; margin-top:14px; }
+  .tool-card { border:1px solid var(--line); border-radius:var(--radius); padding:11px 14px; background:var(--panel); display:flex; align-items:flex-start; gap:10px; transition:border-color 0.2s,transform 0.15s; }
+  .tool-card:hover { border-color:var(--green-dim); transform:translateX(2px); }
+  .tool-icon { font-size:16px; flex-shrink:0; margin-top:1px; }
+  .tool-name { font-size:12.5px; color:var(--text); font-weight:500; font-family:'JetBrains Mono',monospace; }
+  .tool-desc { font-size:11px; color:var(--text-dim); margin-top:2px; line-height:1.4; }
+
+  /* TIMELINE */
+  .timeline { margin-top:8px; display:grid; gap:16px; }
+  .timeline-item { border:1px solid var(--line); border-radius:var(--radius-md); padding:18px 20px; background:var(--panel); position:relative; overflow:hidden; transition:border-color 0.2s; }
+  .timeline-item::before { content:''; position:absolute; left:0; top:0; bottom:0; width:2px; background:linear-gradient(180deg,var(--green-dim),transparent); }
+  .timeline-item:hover { border-color:var(--line-bright); }
+  .timeline-header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+  .timeline-title { color:var(--text); font-weight:500; font-family:'JetBrains Mono',monospace; font-size:13.5px; }
+  .timeline-badge { font-size:11px; padding:2px 9px; border-radius:var(--radius); border:1px solid var(--green-dim); color:var(--green); white-space:nowrap; flex-shrink:0; }
+  .timeline-badge.amber { border-color:var(--amber-dim); color:var(--amber); }
+  .timeline-sub { color:var(--text-dim); font-size:12px; margin-top:3px; }
+  .timeline-desc { color:var(--text-dim); font-size:13px; margin-top:10px; line-height:1.75; }
+  .timeline-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+  .timeline-tag { font-size:11px; padding:2px 7px; border:1px solid var(--line-bright); border-radius:2px; color:var(--text-faint); }
+
+  /* LABS */
+  .lab-list { list-style:none; padding:0; }
+  .lab-item { display:grid; grid-template-columns:1fr auto; gap:5px 16px; padding:18px 0; border-top:1px dashed var(--line); transition:padding-left 0.15s; }
+  .lab-item:first-child { border-top:none; }
+  .lab-item:hover { padding-left:6px; }
+  .lab-name { color:var(--text); font-weight:500; font-family:'JetBrains Mono',monospace; font-size:13.5px; }
+  .lab-name a { color:inherit; border-bottom:1px solid var(--green-dim); }
+  .lab-name a:hover { color:var(--green); border-bottom-color:var(--green); }
+  .lab-desc { grid-column:1/-1; color:var(--text-dim); font-size:13px; line-height:1.7; margin-top:4px; }
+  .lab-meta { color:var(--green); font-size:11.5px; white-space:nowrap; align-self:start; }
+  .lab-tags { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+  .lab-tag { font-size:10.5px; padding:2px 7px; border:1px solid var(--line); border-radius:2px; color:var(--text-faint); }
+
+  /* CTF */
+  .ctf-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin-top:8px; }
+  .ctf-card { border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; background:var(--panel); display:flex; align-items:center; gap:10px; transition:border-color 0.2s,transform 0.15s; }
+  .ctf-card:hover { border-color:var(--line-bright); transform:translateY(-1px); }
+  .ctf-card.rank1 { border-color:var(--amber-dim); background:rgba(232,168,50,0.04); }
+  .ctf-rank { font-size:11px; font-family:'JetBrains Mono',monospace; }
+  .ctf-rank.gold { color:var(--amber); font-weight:700; font-size:13px; }
+  .ctf-rank.normal { color:var(--text-faint); }
+  .ctf-name { font-size:12.5px; color:var(--text); font-family:'JetBrains Mono',monospace; font-weight:500; display:block; }
+  .ctf-detail { font-size:11px; color:var(--text-dim); display:block; margin-top:2px; }
+
+  /* CERTS */
+  .cert-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; margin-top:8px; }
+  .cert-card { border:1px solid var(--line); border-radius:var(--radius-md); padding:14px 16px; background:var(--panel); transition:border-color 0.2s; }
+  .cert-card:hover { border-color:var(--green-dim); }
+  .cert-name { font-size:13px; color:var(--text); font-family:'JetBrains Mono',monospace; font-weight:500; }
+  .cert-issuer { font-size:11.5px; color:var(--text-dim); margin-top:4px; }
+  .cert-status { font-size:11px; margin-top:10px; }
+  .cert-status.active { color:var(--green); }
+  .cert-status.in-progress { color:var(--amber); }
+  .cert-status.target { color:var(--text-faint); }
+
+  /* CONTACT */
+  .contact-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:10px; margin-top:8px; }
+  .contact-card { border:1px solid var(--line); border-radius:var(--radius); padding:13px 16px; background:var(--panel); display:flex; align-items:center; gap:12px; text-decoration:none; border-bottom:none; transition:border-color 0.2s,background 0.2s,transform 0.15s; }
+  .contact-card:hover { border-color:var(--green-dim); background:var(--panel-3); transform:translateX(3px); }
+  .contact-icon { font-size:20px; flex-shrink:0; }
+  .contact-key { font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.08em; }
+  .contact-val { font-size:13px; color:var(--text); margin-top:2px; font-family:'JetBrains Mono',monospace; }
+
+  /* WRITEUP CTA */
+  .writeup-cta {
+    display: inline-flex; align-items: center; gap: 12px;
+    margin-top: 28px;
+    padding: 14px 22px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, rgba(87,232,122,0.08), rgba(87,232,122,0.03));
+    border: 1px solid var(--green-dim);
+    text-decoration: none; border-bottom: none;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    box-shadow: 0 0 0 rgba(87,232,122,0);
+  }
+  .writeup-cta::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(87,232,122,0.07) 50%, transparent 100%);
+    transform: translateX(-100%);
+    animation: shimmer 3s ease-in-out infinite;
+  }
+  @keyframes shimmer { 0%{transform:translateX(-100%)} 60%,100%{transform:translateX(100%)} }
+  .writeup-cta:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, rgba(87,232,122,0.14), rgba(87,232,122,0.06));
+    box-shadow: 0 0 28px rgba(87,232,122,0.2), 0 0 0 1px var(--green-dim);
+  }
+  .writeup-cta-icon {
+    font-size: 20px; flex-shrink: 0;
+    filter: drop-shadow(0 0 6px rgba(87,232,122,0.6));
+  }
+  .writeup-cta-text { display: flex; flex-direction: column; }
+  .writeup-cta-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--green-dim); font-family: 'JetBrains Mono', monospace;
+  }
+  .writeup-cta-title {
+    font-size: 15px; font-weight: 700; color: var(--green);
+    font-family: 'JetBrains Mono', monospace;
+    text-shadow: 0 0 20px rgba(87,232,122,0.5);
+    letter-spacing: -0.01em;
+  }
+  .writeup-cta-url {
+    font-size: 11px; color: var(--text-dim); margin-top: 2px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .writeup-cta-arrow {
+    font-size: 18px; color: var(--green); flex-shrink: 0; margin-left: 4px;
+    transition: transform 0.2s;
+    text-shadow: 0 0 10px rgba(87,232,122,0.5);
+  }
+  .writeup-cta:hover .writeup-cta-arrow { transform: translateX(4px); }
+
+  footer { padding:36px 0 0; color:var(--text-faint); font-size:11.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; border-top:1px dashed var(--line); }
+
+  @media (max-width:600px) {
+    .wrap { padding:0 18px 80px; }
+    .stat-grid { grid-template-columns:repeat(2,1fr); }
+    .lab-item { grid-template-columns:1fr; }
+    .lab-meta { order:-1; }
+    .topbar-nav { display:none; }
+    h1 { font-size:28px; }
+    .platform-row { flex-direction:column; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    #boot .line { opacity:1 !important; }
+    .cursor { animation:none; }
+    #content { display:block !important; }
+    #boot { display:none !important; }
+    * { transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="boot" aria-hidden="true"></div>
+
+<div class="topbar" id="topbar" style="display:none;">
+  <div class="topbar-inner">
+    <div class="topbar-left">
+      <span class="topbar-status"><span class="topbar-dot"></span> online</span>
+      <span class="topbar-path">~/c0gnit00</span>
+    </div>
+    <div class="topbar-right">
+      <nav class="topbar-nav">
+        <a href="#about">whoami</a>
+        <a href="#skills">tools</a>
+        <a href="#experience">xp</a>
+        <a href="#labs">projects</a>
+        <a href="#ctf">ctf</a>
+        <a href="#contact">contact</a>
+        <a href="https://c0gnit00.github.io/hackthebox-writeups" target="_blank" rel="noopener noreferrer" style="color:var(--green);border:1px solid var(--green-dim);border-radius:3px;padding:2px 8px;font-size:11px;text-shadow:0 0 8px rgba(87,232,122,0.4);">writeups &#x2197;</a>
+      </nav>
+      <span class="topbar-clock" id="clock"></span>
+    </div>
+  </div>
+</div>
+
+<div id="content">
+  <div class="wrap">
+
+    <header class="hero">
+      <div class="prompt-line">
+        <span class="usr">c0gnit00</span><span style="color:var(--text-faint)">@security</span><span style="color:var(--text-dim)"> ~/portfolio </span><span style="color:var(--text-faint)">❯ </span><span style="color:var(--text)">./run portfolio.sh</span>
+      </div>
+      <h1><span class="accent">c0gnit00</span></h1>
+      <p class="role-line" id="heroRole"></p>
+      <p class="tagline" id="heroTagline"></p>
+
+      <a class="writeup-cta" href="https://c0gnit00.github.io/hackthebox-writeups" target="_blank" rel="noopener noreferrer" id="writeupCta">
+        <span class="writeup-cta-icon">&#x1F4DD;</span>
+        <span class="writeup-cta-text">
+          <span class="writeup-cta-label">Published Research</span>
+          <span class="writeup-cta-title">HTB Machine Writeups</span>
+          <span class="writeup-cta-url">c0gnit00.github.io/hackthebox-writeups</span>
+        </span>
+        <span class="writeup-cta-arrow">&#x2192;</span>
+      </a>
+
+      <div class="platform-row" id="platformRow"></div>
+      <div class="status-row" id="statusRow"></div>
+    </header>
+
+    <section id="about" aria-labelledby="about-h">
+      <div class="cmd">
+        <span class="usr">c0gnit00</span><span style="color:var(--text-faint)">@security</span><span style="color:var(--text-dim)"> ~ </span><span class="dollar">$</span>
+        <span class="command">cat </span><span class="arg">whoami.txt</span>
+      </div>
+      <h2 id="about-h">Profile</h2>
+      <div class="body-text" id="aboutBody"></div>
+    </section>
+
+    <section id="stats" aria-labelledby="stats-h">
+      <div class="cmd">
+        <span class="usr">c0gnit00</span><span style="color:var(--text-faint)">@security</span><span style="color:var(--text-dim)"> ~ </span><span class="dollar">$</span>
+        <span class="command">stats </span><span class="flag">--all </span><span class="arg">--verbose</span>
+      </div>
+      <h2 id="stats-h">Track Record</h2>
+      <div class="stat-grid" id="statGrid"></div>
+    </section>
+
+    <section id="skills" aria-labelledby="skills-h">
+      <div class="cmd">
+        <span class="usr">c0gnit00</span><span style="color:var(--text-faint)">@security</span><span style="color:var(--text-dim)"> ~ </span><span class="dollar">$</span>
+        <span class="command">skills </span><span class="flag">--list </span><span class="arg">--grouped</span>
+      </div>
+      <h2 id="skills-h">Skills & Tools</h2>
+      <div class="skill-groups" id="skillGroups"></div>
+      <div class="section-label" style="margin-top:32px;">▸ Arsenal — Primary Tools</div>
+      <div class="tools-grid" id="toolsGrid"></div>
+    </section>
+
+    <section id="experience" aria-labelledby="exp-h">
+      <div class="cmd">
+        <span class="usr">c0gnit00</span><span style="color:var(--text-faint)">@security</span><span style="color:var(--text-dim)"> ~ </span><span class="dollar">$</span>
+        <span class="command">cat </span><span class="arg">experience.log</span>
+      </div>
+      <h2 id="exp-h">Experience & Expertise</h2>
+      <div class="timeline" id="timeline"></div>
+    </section>
+
+    <section id="labs" aria-labelledby="labs-h">
+      <div class="cmd">
+        <span class="usr">c0gnit00</span><span style="color:var(--text-faint)">@security</span><span style="color:var(--text-dim)"> ~ </span><span class="dollar">$</span>
+        <span class="command">ls </span><span class="flag">-la </span><span class="arg">~/projects/</span>
+      </div>
+      <h2 id="labs-h">Projects & Writeups</h2>
+      <ul class="lab-list" id="labList"></ul>
+    </section>
+
+    <section id="ctf" aria-labelledby="ctf-h">
+      <div class="cmd">
+        <span class="usr">c0gnit00</span><span style="color:var(--text-faint)">@security</span><span style="color:var(--text-dim)"> ~ </span><span class="dollar">$</span>
+        <span class="command">grep </span><span class="flag">-r </span><span class="arg">"c0gnit00" ctf-log.txt</span>
+      </div>
+      <h2 id="ctf-h">CTF Log</h2>
+      <div class="ctf-grid" id="ctfGrid"></div>
+    </section>
+
+    <section id="certs" aria-labelledby="certs-h">
+      <div class="cmd">
+        <span class="usr">c0gnit00</span><span style="color:var(--text-faint)">@security</span><span style="color:var(--text-dim)"> ~ </span><span class="dollar">$</span>
+        <span class="command">cat </span><span class="arg">certifications.json</span>
+      </div>
+      <h2 id="certs-h">Certifications & Learning</h2>
+      <div class="cert-grid" id="certGrid"></div>
+    </section>
+
+    <section id="contact" aria-labelledby="contact-h">
+      <div class="cmd">
+        <span class="usr">c0gnit00</span><span style="color:var(--text-faint)">@security</span><span style="color:var(--text-dim)"> ~ </span><span class="dollar">$</span>
+        <span class="command">contact </span><span class="flag">--open-channel</span>
+      </div>
+      <h2 id="contact-h">Contact</h2>
+      <p style="color:var(--text-dim);font-size:13px;margin-bottom:18px;max-width:58ch;">Open to junior pentester roles, security research collaborations, and CTF teaming. PGP-encrypted comms preferred.</p>
+      <div class="contact-grid" id="contactGrid"></div>
+    </section>
+
+    <footer>
+      <div>
+        <div style="color:var(--text-faint);font-size:10px;">// c0gnit00 · offensive security researcher</div>
+        <div style="margin-top:4px;">index.html &mdash; last updated 2026 &mdash; handcrafted</div>
+      </div>
+      <div style="text-align:right;">
+        <div>built with &hearts; &amp; vim</div>
+        <div style="margin-top:4px;"><span style="color:var(--green);">&uarr;</span> no frameworks harmed</div>
+      </div>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+(function(){
+var D={
+  platforms:[
+    {icon:"&#x2B21;",name:"Hack The Box",rank:"Professional Rank",rankClass:"",href:"https://app.hackthebox.com/users/2229155"},
+    {icon:"&#x2691;",name:"TryHackMe",rank:"114 rooms completed",rankClass:"amber",href:"https://tryhackme.com/p/c0gnit00"},
+    {icon:"&#x1F52C;",name:"PortSwigger Academy",rank:"83/274 labs",rankClass:"amber",href:"https://portswigger.net/web-security"}
+  ],
+  status:[
+    {text:"HTB Professional rank",cls:""},
+    {text:"Open to junior pentester roles",cls:"amber"},
+    {text:"Actively writing HTB writeups",cls:"cyan"},
+    {text:"CTF player",cls:""}
+  ],
+  role:"Active Directory Pentesting \u0026 Hardening  \u00b7  Web Application Security  \u00b7  CVEs\u2019 POC  \u00b7  CTF Player",
+  tagline:"Offensive security research, exploit development, and threat intelligence tooling \u2014 giving security teams the clarity to prioritize what actually matters.",
+  about:[
+    "I\u2019m a cybersecurity student specializing in <strong>Offensive Security and Penetration Testing</strong> \u2014 identifying real-world vulnerabilities, building attack environments, and developing security tooling that strengthens defenses.",
+    "I don\u2019t just find vulnerabilities. I also build <strong>threat intelligence platforms</strong> that aggregate CVE and exploit data from across the internet, consolidate it in one place, and surface actionable recommendations \u2014 giving security teams the clarity they need to prioritize what actually matters.",
+    "I\u2019m also a <strong>published security researcher</strong>. My blog covers Active Directory attack techniques (Kerberos abuses, ESC escalation paths, NTLM vulnerabilities, AD misconfigurations) and detailed machine walkthroughs."
+  ],
+  whatIDo:[
+    "<strong>Web, Network \u0026 Active Directory Penetration Testing</strong> \u2014 with professional-grade reporting",
+    "<strong>CTF Machine Design, Development \u0026 Deployment</strong> \u2014 covering AD misconfigurations, PKI attacks, web exploits, and Linux privilege escalation",
+    "<strong>Security Tooling Development</strong> \u2014 CVE collection, exploit mapping, KEV/EPSS threat intelligence platform engineering",
+    "<strong>OSINT \u0026 Threat Intelligence</strong>"
+  ],
+  stats:[
+    {value:"24/26",label:"HTB Season 10 \u2014 Holo tier flags",cls:""},
+    {value:"Pro",label:"Hack The Box rank",cls:""},
+    {value:"114",label:"TryHackMe rooms completed",cls:"amber"},
+    {value:"83/274",label:"PortSwigger Web Security Academy",cls:"cyan"},
+    {value:"7+",label:"CTFs competed in",cls:"amber"},
+    {value:"#1",label:"CHC CTF \u2014 first place",cls:""}
+  ],
+  skills:[
+    {group:"Active Directory & Kerberos",tags:["Kerberoasting","AS-REP Roasting","Pass-the-Hash","Pass-the-Ticket","DCSync","Golden Ticket","Silver Ticket","Delegation Attacks","NTLM Relay","S4U2Self/Proxy","ACL Abuse","RBCD"]},
+    {group:"AD CS / PKI Attacks",tags:["ESC1","ESC2","ESC3","ESC4","ESC6","ESC8","Certificate Forgery","PKINIT Abuse","Shadow Credentials","certipy","Coercion Attacks"]},
+    {group:"Web Application",tags:["SQL Injection","XSS","SSRF","IDOR","Command Injection","XXE","SSTI","OAuth Abuse","JWT Attacks","File Upload Bypass","CORS abuse","Race Conditions"]},
+    {group:"Network & Infrastructure",tags:["Nmap","Wireshark","tcpdump","Netcat","Chisel","Ligolo-ng","SOCKS proxying","SSH tunneling","socat","Responder","Port forwarding","Multi-hop pivoting"]},
+    {group:"Scripting & Development",tags:["Python 3","Bash","PowerShell","C# (.NET)","Java","Exploit scripting","Tool automation","Docker","Linux admin","Windows admin"]},
+    {group:"Crypto & Fundamentals",tags:["AES","RSA","SHA-256","MD5 weaknesses","PKI","Digital signatures","Kerberos internals","LDAP","SMB protocol","DNS","HTTP/S internals","TLS"]}
+  ],
+  tools:[
+    {icon:"&#x1F578;",name:"BloodHound + Neo4j",desc:"AD attack graph enumeration & shortest path finding"},
+    {icon:"&#x1F4E6;",name:"Impacket",desc:"Python SMB/Kerberos/LDAP/NTLM protocol suite"},
+    {icon:"&#x1F511;",name:"Minikerberos",desc:"Pure-Python Kerberos library for ticket manipulation"},
+    {icon:"&#x1F3AB;",name:"MIT Kerberos Tools",desc:"kinit, klist, kvno \u2014 native Kerberos client utilities"},
+    {icon:"&#x1F319;",name:"Certipy",desc:"AD CS enumeration & exploitation (ESC1-8 attack paths)"},
+    {icon:"&#x1F534;",name:"Burp Suite Pro",desc:"Web proxy, active/passive scanner, intruder, repeater"},
+    {icon:"&#x1F409;",name:"Metasploit Framework",desc:"Exploitation framework, payloads & post-exploitation"},
+    {icon:"&#x1F5E1;",name:"Evil-WinRM",desc:"WinRM remote shell for post-exploitation on Windows"},
+    {icon:"&#x1F489;",name:"sqlmap",desc:"Automated SQL injection detection & database takeover"},
+    {icon:"&#x1F50D;",name:"Nmap / Masscan",desc:"Port scanning, service fingerprinting, NSE scripts"},
+    {icon:"&#x1F4E1;",name:"Responder",desc:"LLMNR/NBT-NS/mDNS poisoning & NTLMv2 hash capture"},
+    {icon:"&#x1F5FA;",name:"CrackMapExec",desc:"SMB/WinRM/LDAP/RDP network exploitation multi-tool"},
+    {icon:"&#x1F510;",name:"Hashcat / John",desc:"GPU-accelerated password cracking & rule-based attacks"},
+    {icon:"&#x1F578;",name:"Gobuster / ffuf",desc:"Directory fuzzing, vhost & subdomain discovery"},
+    {icon:"&#x1F9AC;",name:"PowerView",desc:"PowerShell-based AD enumeration & recon module"},
+    {icon:"&#x1F988;",name:"Wireshark",desc:"Deep packet inspection & protocol traffic analysis"},
+    {icon:"&#x1F40D;",name:"pwntools",desc:"Binary exploitation, ROP chains & CTF scripting framework"},
+    {icon:"&#x1F687;",name:"Chisel / Ligolo-ng",desc:"TCP/SOCKS tunneling & multi-hop pivoting infrastructure"},
+    {icon:"&#x1F9E9;",name:"SharpHound",desc:"BloodHound C# data collector for live AD environments"},
+    {icon:"&#x1F3F4;",name:"Mimikatz",desc:"Credential dumping \u2014 LSASS, SAM, DPAPI, Kerberos tickets"},
+    {icon:"&#x1F310;",name:"Shodan / OSINT FW",desc:"Passive recon, exposed asset discovery, attack surface mapping"},
+    {icon:"&#x1F433;",name:"Docker",desc:"Lab containerization & vulnerable environment deployment"},
+    {icon:"&#x26A1;",name:"Kerbrute",desc:"Kerberos username enumeration & brute-force over KDC"},
+    {icon:"&#x1F4CA;",name:"Covenant / Sliver",desc:"C2 frameworks for red team operations & beacon management"}
+  ],
+  timeline:[
+    {title:"Active Directory & Kerberos Specialist",badge:"Ongoing",badgeClass:"",sub:"HTB Professional \u00b7 Season 10 Holo Tier (24/26 flags)",desc:"Deep specialization in Active Directory attack chains \u2014 from initial foothold through full domain compromise. Expertise in Kerberos protocol internals (AS-REQ, TGS-REQ, S4U2Self/S4U2Proxy), AD CS exploitation (ESC1\u2013ESC8 with certipy), NTLM relay, BloodHound graph analysis, DCSync, and credential extraction via Mimikatz and Impacket. Built multi-machine Windows AD lab environments from scratch including Domain Controllers, ADCS servers, and member workstations.",tags:["BloodHound","Impacket","Certipy","Mimikatz","Kerberos","AD CS","NTLM Relay","DCSync"]},
+    {title:"Web Application Penetration Tester",badge:"Active",badgeClass:"",sub:"PortSwigger Academy \u00b7 83/274 labs \u00b7 OWASP Top 10",desc:"Hands-on expertise across OWASP Top 10 and beyond. Identified and exploited SQLi (error-based, blind, time-based), stored/reflected/DOM XSS, SSRF, IDOR, broken access control, SSTI, XXE, OAuth misconfigurations, and JWT vulnerabilities using Burp Suite Pro. Developed methodical approach for black-box and grey-box web application assessments.",tags:["Burp Suite","SQLi","XSS","SSRF","IDOR","OAuth","JWT","OWASP"]},
+    {title:"Security Tooling Developer",badge:"Python / Bash",badgeClass:"amber",sub:"Threat intelligence & automation tooling",desc:"Designed and built a threat intelligence platform that aggregates CVE data, exploit PoCs, CISA KEV entries, and EPSS scores from NVD/MITRE APIs in real-time \u2014 surfacing actionable remediation priorities for security teams with severity trending and KEV tracking. Also built custom recon scripts, AD enumeration utilities, and CTF-specific tooling.",tags:["Python","Bash","CVE APIs","EPSS","KEV","Docker","Automation","REST APIs"]},
+    {title:"CTF Machine Designer & Competitor",badge:"#1 CHC CTF",badgeClass:"amber",sub:"7+ CTFs \u00b7 International & national competitions",desc:"Competed in 7+ international and national CTFs covering web exploitation, binary exploitation, cryptography, forensics, and network analysis \u2014 achieving first place at CHC CTF. Also designed, built, and deployed full CTF machines with Active Directory misconfigurations, PKI attack paths, custom web exploits, and multi-stage Linux privilege escalation chains.",tags:["CTF design","pwntools","pwn","web","crypto","forensics","AD exploitation"]},
+    {title:"OSINT & Passive Recon Specialist",badge:"Research",badgeClass:"amber",sub:"Attack surface mapping & adversary profiling",desc:"Proficient in passive OSINT techniques: Shodan/Censys for exposed infrastructure discovery, domain footprinting via WHOIS/DNS, subdomain enumeration (amass, subfinder), certificate transparency log mining, social engineering pre-engagement recon, and adversary profiling for red team pre-engagement intelligence gathering.",tags:["Shodan","Censys","amass","subfinder","theHarvester","WHOIS","Maltego"]}
+  ],
+  labs:[
+    {name:"Hack The Box \u2014 Machine Writeups",url:"https://c0gnit00.github.io/hackthebox-writeups",desc:"Detailed writeups for HTB Season 10 (Holo tier \u2014 24/26 flags) covering Linux and Windows Active Directory machines. Topics include web exploitation, AD attacks, privilege escalation, service enumeration, CVE exploitation, authentication bypass, RCE, and Kerberos abuse.",meta:"Ongoing",tags:["Active Directory","Web","Privilege escalation","CVE","RCE","Kerberos"]},
+    {name:"Threat Intelligence Platform",url:"https://github.com/c0gnit00",desc:"Built a CVE aggregation and threat intelligence platform that collects exploit data, CISA KEV entries, EPSS scores, and NVD CVE metadata from public APIs in real-time \u2014 consolidating them into a searchable dashboard with actionable remediation priorities, severity trending, and KEV tracking.",meta:"Python \u00b7 Docker",tags:["CVE","EPSS","KEV","APIs","Docker","Python","Threat Intel","NVD"]},
+    {name:"Active Directory Lab Environment",url:"https://github.com/c0gnit00",desc:"Designed and deployed multi-machine Windows AD lab from scratch using VMs. Configured intentionally vulnerable AD environments covering Kerberoasting, AS-REP roasting, unconstrained delegation, NTLM relay, AD CS misconfigurations (ESC1-6), ACL abuse, and BloodHound-mapped attack paths \u2014 used for personal research and CTF machine design.",meta:"Windows \u00b7 AD",tags:["Active Directory","Kerberos","AD CS","BloodHound","Impacket","Lab design"]},
+    {name:"TryHackMe Profile",url:"https://tryhackme.com/p/c0gnit00",desc:"Completed 114 rooms covering penetration testing methodology, network security, privilege escalation, web exploitation, Active Directory attacks, and CTF-style challenges across guided and free-roam environments.",meta:"114 rooms",tags:["Guided labs","Pentesting","Network","Web","Active Directory"]},
+    {name:"Data Structures & Algorithms",url:"https://github.com/c0gnit00",desc:"Core DSA implementations in Java \u2014 linked lists, trees, graphs, sorting, searching, dynamic programming, graph traversal. LeetCode problems in Java and C# across arrays, strings, two pointers, and union-find topics.",meta:"Java / C#",tags:["Java","C#","LeetCode","DSA","Graph algorithms"]}
+  ],
+  ctf:[
+    {name:"CHC CTF",rank:"#1",detail:"First place",gold:true},
+    {name:"NUST MCS CTF",rank:"Played",detail:"National security challenge",gold:false},
+    {name:"FAST CyberFest CTF",rank:"Played",detail:"University competition",gold:false},
+    {name:"PCC CTF",rank:"Played",detail:"Programming & security",gold:false},
+    {name:"KUBSTU CTF",rank:"Played",detail:"International",gold:false},
+    {name:"ThCon CTF",rank:"Played",detail:"International security CTF",gold:false},
+    {name:"THEME CTF",rank:"Played",detail:"Multi-category CTF",gold:false}
+  ],
+  certs:[
+    {name:"HTB Certified Pentest Specialist",issuer:"Hack The Box",status:"in-progress",statusText:"\u27F3 Actively preparing"},
+    {name:"OSCP \u2014 OffSec Cert. Professional",issuer:"Offensive Security",status:"target",statusText:"\u25CE Target certification"},
+    {name:"eJPT \u2014 eLearnSecurity Jr PT",issuer:"eLearnSecurity / INE",status:"in-progress",statusText:"\u27F3 In progress"},
+    {name:"PortSwigger Web Security",issuer:"PortSwigger Academy",status:"in-progress",statusText:"\u27F3 83/274 labs completed"},
+    {name:"TryHackMe Jr Pentester",issuer:"TryHackMe",status:"active",statusText:"\u2713 Path completed"},
+    {name:"HTB Season 10 \u2014 Holo Tier",issuer:"Hack The Box",status:"active",statusText:"\u2713 24/26 flags achieved"}
+  ],
+  contact:[
+    {icon:"\u2709",key:"Email (ProtonMail)",val:"c0gnit00@proton.me",href:"mailto:c0gnit00@proton.me"},
+    {icon:"\u2B21",key:"Hack The Box",val:"app.hackthebox.com/users/2229155",href:"https://app.hackthebox.com/users/2229155"},
+    {icon:"\u2691",key:"TryHackMe",val:"tryhackme.com/p/c0gnit00",href:"https://tryhackme.com/p/c0gnit00"},
+    {icon:"\u25C8",key:"GitHub",val:"github.com/c0gnit00",href:"https://github.com/c0gnit00"},
+    {icon:"\u25C9",key:"LinkedIn",val:"linkedin.com/in/cognito",href:"https://www.linkedin.com/in/cognito"},
+    {icon:"\u2715",key:"X / Twitter",val:"x.com/c0gnit00",href:"https://x.com/c0gnit00"},
+    {icon:"\u270D",key:"Writeups Blog",val:"c0gnit00.github.io/hackthebox-writeups",href:"https://c0gnit00.github.io/hackthebox-writeups"}
+  ]
+};
+
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e;}
+
+// Platforms
+var pRow=document.getElementById('platformRow');
+D.platforms.forEach(function(p){
+  var a=document.createElement('a');
+  a.className='platform-card';a.href=p.href;a.target='_blank';a.rel='noopener noreferrer';
+  a.innerHTML='<span class="platform-icon">'+p.icon+'</span><span><span class="platform-name">'+p.name+'</span><span class="platform-rank '+(p.rankClass||'')+'">'+p.rank+'</span></span>';
+  pRow.appendChild(a);
+});
+
+// Status
+var sRow=document.getElementById('statusRow');
+D.status.forEach(function(s){
+  var b=el('span','badge '+(s.cls||''));
+  b.innerHTML='<span class="dot" aria-hidden="true"></span>'+s.text;
+  sRow.appendChild(b);
+});
+
+// Hero
+document.getElementById('heroRole').textContent=D.role;
+document.getElementById('heroTagline').textContent=D.tagline;
+
+// About
+var ab=document.getElementById('aboutBody');
+D.about.forEach(function(p){ab.appendChild(el('p',null,p));});
+if(D.whatIDo&&D.whatIDo.length){
+  ab.appendChild(el('div','section-label','&#x25B8; What I do'));
+  var list=el('ul','bullet-list');
+  D.whatIDo.forEach(function(item){list.appendChild(el('li',null,item));});
+  ab.appendChild(list);
+}
+
+// Stats
+var sg=document.getElementById('statGrid');
+D.stats.forEach(function(s){
+  var c=el('div','stat-card');
+  c.appendChild(el('div','stat-value '+(s.cls||''),s.value));
+  c.appendChild(el('div','stat-label',s.label));
+  sg.appendChild(c);
+});
+
+// Skills
+var skG=document.getElementById('skillGroups');
+D.skills.forEach(function(g){
+  var w=el('div');
+  w.appendChild(el('div','skill-group-label',g.group));
+  var tw=el('div','skill-tags');
+  g.tags.forEach(function(t){tw.appendChild(el('span','tag',t));});
+  w.appendChild(tw);skG.appendChild(w);
+});
+
+// Tools
+var tG=document.getElementById('toolsGrid');
+D.tools.forEach(function(t){
+  var c=el('div','tool-card');
+  c.innerHTML='<span class="tool-icon">'+t.icon+'</span><span><div class="tool-name">'+t.name+'</div><div class="tool-desc">'+t.desc+'</div></span>';
+  tG.appendChild(c);
+});
+
+// Timeline
+var tl=document.getElementById('timeline');
+D.timeline.forEach(function(t){
+  var item=el('div','timeline-item');
+  var hdr=el('div','timeline-header');
+  var ts=el('div');
+  ts.appendChild(el('div','timeline-title',t.title));
+  ts.appendChild(el('div','timeline-sub',t.sub));
+  hdr.appendChild(ts);
+  hdr.appendChild(el('span','timeline-badge '+(t.badgeClass||''),t.badge));
+  item.appendChild(hdr);
+  item.appendChild(el('div','timeline-desc',t.desc));
+  if(t.tags){var tr=el('div','timeline-tags');t.tags.forEach(function(tg){tr.appendChild(el('span','timeline-tag',tg));});item.appendChild(tr);}
+  tl.appendChild(item);
+});
+
+// Labs
+var ll=document.getElementById('labList');
+D.labs.forEach(function(l){
+  var li=el('li','lab-item');
+  var nw=el('div','lab-name');
+  var a=el('a',null,l.name);a.href=l.url;a.target='_blank';a.rel='noopener noreferrer';
+  nw.appendChild(a);li.appendChild(nw);
+  li.appendChild(el('div','lab-meta',l.meta||''));
+  li.appendChild(el('div','lab-desc',l.desc||''));
+  if(l.tags){var tr=el('div','lab-tags');l.tags.forEach(function(t){tr.appendChild(el('span','lab-tag',t));});li.appendChild(tr);}
+  ll.appendChild(li);
+});
+
+// CTF
+var cg=document.getElementById('ctfGrid');
+D.ctf.forEach(function(c){
+  var card=el('div','ctf-card'+(c.gold?' rank1':''));
+  card.innerHTML='<span class="ctf-rank '+(c.gold?'gold':'normal')+'">'+c.rank+'</span><span><span class="ctf-name">'+c.name+'</span><span class="ctf-detail">'+c.detail+'</span></span>';
+  cg.appendChild(card);
+});
+
+// Certs
+var certG=document.getElementById('certGrid');
+D.certs.forEach(function(c){
+  var card=el('div','cert-card');
+  card.appendChild(el('div','cert-name',c.name));
+  card.appendChild(el('div','cert-issuer',c.issuer));
+  card.appendChild(el('div','cert-status '+c.status,c.statusText));
+  certG.appendChild(card);
+});
+
+// Contact
+var conG=document.getElementById('contactGrid');
+D.contact.forEach(function(c){
+  var a=document.createElement('a');
+  a.className='contact-card';a.href=c.href;
+  if(!c.href.startsWith('mailto')){a.target='_blank';a.rel='noopener noreferrer';}
+  a.innerHTML='<span class="contact-icon">'+c.icon+'</span><span><div class="contact-key">'+c.key+'</div><div class="contact-val">'+c.val+'</div></span>';
+  conG.appendChild(a);
+});
+
+// Clock
+function tick(){var d=new Date(),pad=function(n){return String(n).padStart(2,'0');};document.getElementById('clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());}
+tick();setInterval(tick,1000);
+
+// Scroll fade
+var obs=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)';}});},{threshold:0.04});
+document.querySelectorAll('section').forEach(function(s){s.style.opacity='0';s.style.transform='translateY(10px)';s.style.transition='opacity 0.5s ease,transform 0.5s ease';obs.observe(s);});
+
+// Boot
+var bootLines=[
+  {text:'POST: BIOS security module ... OK',cls:'ok'},
+  {text:'Mounting encrypted volume /dev/nvme0n1p2',cls:''},
+  {text:'Loading kernel modules: kerberos tls netfilter ad-cs',cls:''},
+  {text:'Certificate chain verification ... valid',cls:'ok'},
+  {text:'Profile: c0gnit00 | HTB Professional | THM 114 rooms',cls:'info'},
+  {text:'Loading threat intelligence feeds ... done',cls:''},
+  {text:'WARNING: Offensive security tools detected in PATH',cls:'warn'},
+  {text:'BloodHound [OK]  Impacket [OK]  certipy [OK]  Mimikatz [OK]',cls:'ok'},
+  {text:'Decrypting portfolio content ... done',cls:''},
+  {text:'ACCESS GRANTED -- Welcome to c0gnit00\'s security portfolio',cls:'ok'}
+];
+var rm=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+var bootEl=document.getElementById('boot'),content=document.getElementById('content'),topbar=document.getElementById('topbar');
+if(rm){bootEl.style.display='none';content.classList.add('revealed');topbar.style.display='block';}
+else{
+  bootLines.forEach(function(line){
+    var d=document.createElement('div');
+    d.className='line '+(line.cls||'');
+    var prefix=line.cls==='ok'?'[ \u2713 ] ':line.cls==='warn'?'[ ! ] ':line.cls==='info'?'[ i ] ':'[ \u00b7 ] ';
+    d.textContent=prefix+line.text;
+    bootEl.appendChild(d);
+  });
+  var cl=document.createElement('div');cl.className='line cursor-line';
+  cl.innerHTML='c0gnit00@security:~$ <span class="cursor"></span>';
+  bootEl.appendChild(cl);
+  var lines=bootEl.querySelectorAll('.line');
+  lines.forEach(function(l,i){setTimeout(function(){l.style.transition='opacity 0.18s';l.style.opacity=1;},i*175);});
+  setTimeout(function(){
+    bootEl.style.transition='opacity 0.35s';bootEl.style.opacity=0;
+    setTimeout(function(){bootEl.style.display='none';content.classList.add('revealed');topbar.style.display='block';},350);
+  },lines.length*175+600);
+}
+})();
+</script>
+</body>
+</html>
